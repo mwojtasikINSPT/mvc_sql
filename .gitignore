@@ -1,0 +1,6 @@
+# Ignorar credenciales de la base de datos
+config.properties
+
+# Ignorar la carpeta de compilación de NetBeans
+build/
+nbproject/private/
