@@ -4,10 +4,12 @@ import mvc_sql.controllers.MateriaController;
 import mvc_sql.models.Materia;
 import java.util.List;
 import java.util.Scanner;
+import mvc_sql.Conection.DBConection;
+import mvc_sql.models.DAOMateria;
 import mvc_sql.utils.ConsoleUtils;
 
 public class MateriaView {
-    private static final MateriaController controller = new MateriaController();
+    private static final MateriaController controller = new MateriaController(new DAOMateria(DBConection.getConnection()));
 
     public static void iniciarMenuMaterias(Scanner scanner) {
         int opcion;

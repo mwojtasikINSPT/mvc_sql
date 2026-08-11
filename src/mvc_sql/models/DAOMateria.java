@@ -1,20 +1,24 @@
 package mvc_sql.models;
 
 import java.util.List;
-import mvc_sql.Conection.DBConection;
 import java.sql.*;
 import java.util.ArrayList;
 
 public class DAOMateria implements GenericDAO<Materia, Integer>  {
+
+    private Connection conn;
+
+    public DAOMateria(Connection conn) {
+        this.conn = conn;
+    }
 
     @Override
     public void create(Materia materia) {
         // Armo mi consulta SQL para insertar una nueva materia usando su nombre.
         String sql = "INSERT INTO materia (nombreMateria) VALUES (?)";
         
-        // Abro la conexión y preparo la sentencia dentro de mi try-with-resources.
-        try (Connection conn = DBConection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        // Preparo la sentencia usando la conexión inyectada.
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
              
             // Asigno el nombre de la materia al signo de interrogación.
             stmt.setString(1, materia.getNombreMateria());
@@ -34,9 +38,8 @@ public class DAOMateria implements GenericDAO<Materia, Integer>  {
         List<Materia> listaMaterias = new ArrayList<>();
         String sql = "SELECT * FROM materia";
         
-        // Abro la conexión y ejecuto la consulta dentro de mi try-with-resources.
-        try (Connection conn = DBConection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
+        // Ejecuto la consulta usando la conexión inyectada.
+        try (PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
              
             // Recorro fila por fila el resultado que me devolvió MySQL.
@@ -64,9 +67,8 @@ public class DAOMateria implements GenericDAO<Materia, Integer>  {
         Materia materiaEncontrada = null;
         String sql = "SELECT * FROM materia WHERE codigo = ?";
         
-        // Abro la conexión y preparo la consulta de forma segura.
-        try (Connection conn = DBConection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        // Preparo la consulta de forma segura usando la conexión inyectada.
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
              
             // Reemplazo el signo de interrogación por el código que recibo por parámetro.
             stmt.setInt(1, id);
@@ -96,9 +98,8 @@ public class DAOMateria implements GenericDAO<Materia, Integer>  {
         // Armo mi consulta SQL para actualizar el nombre de la materia basándome en su código.
         String sql = "UPDATE materia SET nombreMateria = ? WHERE codigo = ?";
         
-        // Abro la conexión y preparo la sentencia dentro de mi try-with-resources.
-        try (Connection conn = DBConection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        // Preparo la sentencia usando la conexión inyectada.
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
              
             // Asigno el nuevo nombre al primer signo de interrogación.
             stmt.setString(1, materia.getNombreMateria());
@@ -120,9 +121,8 @@ public class DAOMateria implements GenericDAO<Materia, Integer>  {
         // Armo mi consulta SQL para eliminar un registro basándome en su código.
         String sql = "DELETE FROM materia WHERE codigo = ?";
         
-        // Abro la conexión y preparo la sentencia dentro de mi try-with-resources.
-        try (Connection conn = DBConection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        // Preparo la sentencia usando la conexión inyectada.
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
              
             // Reemplazo el signo de interrogación por el código recibido por parámetro.
             stmt.setInt(1, id);
@@ -135,6 +135,4 @@ public class DAOMateria implements GenericDAO<Materia, Integer>  {
             System.out.println("ERROR al intentar eliminar la materia: " + e.getMessage());
         }
     }
-
-
 }

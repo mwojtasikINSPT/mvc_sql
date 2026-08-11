@@ -5,11 +5,13 @@ import mvc_sql.models.Estudiante;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
+import mvc_sql.Conection.DBConection;
+import mvc_sql.models.DAOEstudiante;
 import mvc_sql.utils.ConsoleUtils;
 
 public class EstudianteView {
 
-    private static final EstudianteController controller = new EstudianteController();
+    private static final EstudianteController controller = new EstudianteController(new DAOEstudiante(DBConection.getConnection()));
 
     public static void iniciarMenuEstudiantes(Scanner scanner) {
         int opcion;
@@ -30,6 +32,11 @@ public class EstudianteView {
                 case 1:
                     ConsoleUtils.mostrarSubtitulo("Registrar estudiante");
                     int dni = ConsoleUtils.leerEntero(scanner, "Ingrese DNI: ");
+
+                    if (controller.buscarPorDni(dni) != null) {
+                        System.out.println("ERROR: Ya existe un estudiante con ese DNI.");
+                        return;
+                    }
 
                     System.out.print("Ingrese Nombre: ");
                     String nombre = scanner.next();

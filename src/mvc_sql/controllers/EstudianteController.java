@@ -6,8 +6,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class EstudianteController {
-    private final DAOEstudiante dao = new DAOEstudiante();
+    private final DAOEstudiante dao;
 
+    // Recibe el DAO ya instanciado por constructor
+    public EstudianteController(DAOEstudiante dao) {
+        this.dao = dao;
+    }
+    
     public void crearEstudiante(int dni, String nombre, String apellido, LocalDate fecNac) {
         Estudiante est = new Estudiante(dni, nombre, apellido, fecNac);
         dao.create(est);
@@ -27,5 +32,9 @@ public class EstudianteController {
 
     public void eliminarEstudiante(int id) {
         dao.delete(id);
+    }
+
+    public Estudiante buscarPorDni(int dni) {
+        return dao.buscarPorDni(dni);
     }
 }

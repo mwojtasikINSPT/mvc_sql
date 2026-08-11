@@ -1,24 +1,27 @@
 package mvc_sql.models;
 
 import java.util.List;
-import mvc_sql.Conection.DBConection;
 import java.sql.*;
 import java.util.ArrayList;
 
-
 public class DAOEstudiante implements GenericDAO<Estudiante, Integer> {
 
-    @Override
+    private Connection conn;
+
+    public DAOEstudiante(Connection conn) {
+        this.conn = conn;
+    }
+
+@Override
     public void create(Estudiante est) {
         String sql = "INSERT INTO estudiante (dni, nombre, apellido, fecNac) VALUES (?, ?, ?, ?)";
-        try(Connection conn = DBConection.getConnection();
-                PreparedStatement stmt = conn.prepareStatement(sql)){
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, est.getDni());
             stmt.setString(2, est.getNombre());
             stmt.setString(3, est.getApellido());
             stmt.setDate(4, Date.valueOf(est.getFecNac()));
             stmt.executeUpdate();
-        }catch (Exception e){
+        } catch (Exception e) {
             System.out.println("ERROR: " + e.getMessage());
         }
     }
@@ -27,8 +30,7 @@ public class DAOEstudiante implements GenericDAO<Estudiante, Integer> {
     public List<Estudiante> findAll() {
         List<Estudiante> lista = new ArrayList<>();
         String query = "SELECT * FROM estudiante";
-        try(Connection conn = DBConection.getConnection();
-                Statement stmt = conn.createStatement();
+        try(Statement stmt = conn.createStatement();
                 ResultSet rs = stmt.executeQuery(query)){
             while(rs.next()){
                 Estudiante aux = new Estudiante(rs.getInt("legajo"), rs.getInt("dni"), rs.getString("nombre"), rs.getString("apellido"), rs.getDate("fecNac").toLocalDate());
@@ -48,9 +50,8 @@ public class DAOEstudiante implements GenericDAO<Estudiante, Integer> {
         // Armo mi consulta SQL, filtrando específicamente por el legajo.
         String sql = "SELECT * FROM estudiante WHERE legajo = ?";
         
-        // Abro conexión y preparo la consulta dentro del try-with-resources para asegurarme de que se cierren solas.
-        try (Connection conn = DBConection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        // Preparo la consulta dentro del try-with-resources para asegurarme de que se cierren los recursos solos.
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
              
             // Reemplazo el símbolo "?" de mi consulta SQL por el valor del id (legajo) que recibo por parámetro.
             stmt.setInt(1, id);
@@ -87,9 +88,8 @@ public class DAOEstudiante implements GenericDAO<Estudiante, Integer> {
         // "WHERE legajo = ?" para modificar solo a ese estudiante específico.
         String sql = "UPDATE estudiante SET dni = ?, nombre = ?, apellido = ?, fecNac = ? WHERE legajo = ?";
         
-        // Abro la conexión y preparo la consulta dentro de mi try-with-resources.
-        try (Connection conn = DBConection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        // Preparo la consulta dentro de mi try-with-resources.
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
              
             // Asigno los valores en el mismo orden en que puse los signos de interrogación en el SET.
             stmt.setInt(1, est.getDni());
@@ -112,12 +112,11 @@ public class DAOEstudiante implements GenericDAO<Estudiante, Integer> {
     @Override
     public void delete(Integer id) {
         // Armo mi consulta SQL para eliminar un registro. 
-        //Incluir el WHERE para no borrar toda la tabla!
+        // Incluir el WHERE para no borrar toda la tabla!
         String sql = "DELETE FROM estudiante WHERE legajo = ?";
         
-        // Abro la conexión y preparo la consulta dentro de mi try-with-resources.
-        try (Connection conn = DBConection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
+        // Preparo la consulta dentro de mi try-with-resources.
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
              
             // Reemplazo el signo de interrogación por el id (legajo) que recibo por parámetro.
             stmt.setInt(1, id);
@@ -130,5 +129,28 @@ public class DAOEstudiante implements GenericDAO<Estudiante, Integer> {
             System.out.println("ERROR al intentar eliminar el registro: " + e.getMessage());
         }
     }
-
+    
+    // Metodo Auxiliar para evitar DNIs repetidos
+    public Estudiante buscarPorDni(int dni) {
+        Estudiante estudiante = null;
+        String sql = "SELECT legajo, dni, nombre, apellido, fecNac FROM estudiante WHERE dni = ?";
+        
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, dni);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    estudiante = new Estudiante(
+                        rs.getInt("legajo"),
+                        rs.getInt("dni"),
+                        rs.getString("nombre"),
+                        rs.getString("apellido"),
+                        rs.getDate("fecNac").toLocalDate()
+                    );
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al buscar estudiante por DNI: " + e.getMessage());
+        }
+        return estudiante;
+    }
 }
